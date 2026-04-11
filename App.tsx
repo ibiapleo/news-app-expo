@@ -37,6 +37,10 @@ export default function App() {
         <Text style={styles.headerTitle}>Últimas notícias</Text>
       </View>
 
+      {!loading && !error ? (
+        <Text style={styles.newsCountText}>{newsList.length} notícias encontradas</Text>
+      ) : null}
+
       {loading ? (
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={globalStyles.primaryColor} />
@@ -52,6 +56,7 @@ export default function App() {
             <News
               key={item.id.toString()}
               title={item.title}
+              summary={item.summary}
               image={item.image}
               published={item.published}
               link={item.link}
@@ -79,6 +84,12 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: 'bold',
     color: globalStyles.textColor,
+  },
+  newsCountText: {
+    paddingHorizontal: globalStyles.spacingMd,
+    paddingTop: globalStyles.spacingSm,
+    color: globalStyles.mutedTextColor,
+    fontSize: globalStyles.bodyFontSize,
   },
   centerContainer: {
     flex: 1,

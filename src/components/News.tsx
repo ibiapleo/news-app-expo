@@ -1,14 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, Text, View, Image, TouchableOpacity, Linking } from 'react-native';
 
 interface NewsProps {
   title: string;
+  summary?: string;
   image?: string | null;
   published: string;
   link: string;
 }
 
-export default function News({ title, image, published, link }: NewsProps) {
+export default function News({ title, summary, image, published, link }: NewsProps) {
+  const [imageError, setImageError] = useState<boolean>(false);
+  const shouldShowImage = !!image && !imageError;
+
   const handlePress = async () => {
     try {
       const supported = await Linking.canOpenURL(link);
@@ -24,13 +28,27 @@ export default function News({ title, image, published, link }: NewsProps) {
 
   return (
     <TouchableOpacity style={styles.card} onPress={handlePress} activeOpacity={0.7}>
-      {image ? (
-        <Image style={styles.image} source={{ uri: image }} resizeMode="cover" />
-      ) : null}
+      {shouldShowImage ? (
+        <Image
+          style={styles.image}
+          source={{ uri: image as string }}
+          resizeMode="cover"
+          onError={() => setImageError(true)}
+        />
+      ) : (
+        <View style={styles.imageFallback}>
+          <Text style={styles.imageFallbackText}>Sem imagem</Text>
+        </View>
+      )}
       
       <View style={styles.content}>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.date}>{published}</Text>
+        {summary ? (
+          <Text style={styles.summary} numberOfLines={2}>
+            {summary}
+          </Text>
+        ) : null}
       </View>
     </TouchableOpacity>
   );
@@ -52,6 +70,17 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 180,
   },
+  imageFallback: {
+    width: '100%',
+    height: 180,
+    backgroundColor: '#ccc',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  imageFallbackText: {
+    color: '#555',
+    fontWeight: '600',
+  },
   content: {
     padding: 16,
   },
@@ -64,5 +93,11 @@ const styles = StyleSheet.create({
   date: {
     fontSize: 14,
     color: '#666',
+    marginBottom: 8,
+  },
+  summary: {
+    fontSize: 14,
+    color: '#444',
+    lineHeight: 20,
   },
 });

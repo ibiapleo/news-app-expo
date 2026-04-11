@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, ScrollView, SafeAreaView, ActivityIndicator, Platform, StatusBar as RNStatusBar } from 'react-native';
+import { StyleSheet, Text, View, FlatList, SafeAreaView, ActivityIndicator, Platform, StatusBar as RNStatusBar } from 'react-native';
 import News from './src/components/News';
 
 import { fetchNewsService, NewsData } from './src/utils/handle-api';
@@ -29,6 +29,20 @@ export default function App() {
 
   const headerPaddingTop = Platform.OS === 'android' ? RNStatusBar.currentHeight ?? 0 : 0;
 
+  const renderSeparator = () => <View style={styles.separator} />;
+
+  const renderEmpty = () => {
+    if (loading) {
+      return null;
+    }
+
+    return (
+      <View style={styles.emptyContainer}>
+        <Text style={styles.emptyText}>Nenhuma notícia disponível no momento.</Text>
+      </View>
+    );
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <ExpoStatusBar style="dark" />
@@ -51,18 +65,22 @@ export default function App() {
           <Text style={styles.errorText}>Erro: {error}</Text>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.scrollContent}>
-          {newsList.map((item) => (
+        <FlatList
+          data={newsList}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={({ item }) => (
             <News
-              key={item.id.toString()}
               title={item.title}
               summary={item.summary}
               image={item.image}
               published={item.published}
               link={item.link}
             />
-          ))}
-        </ScrollView>
+          )}
+          ItemSeparatorComponent={renderSeparator}
+          ListEmptyComponent={renderEmpty}
+          contentContainerStyle={styles.listContent}
+        />
       )}
     </SafeAreaView>
   );
@@ -109,7 +127,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: globalStyles.spacingMd,
     paddingVertical: globalStyles.spacingSm,
   },
-  scrollContent: {
+  listContent: {
     padding: globalStyles.spacingMd,
+    flexGrow: 1,
+  },
+  separator: {
+    height: 1,
+    backgroundColor: '#e0e0e0',
+    marginHorizontal: 16,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: globalStyles.spacingMd,
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: globalStyles.mutedTextColor,
+    fontSize: globalStyles.bodyFontSize,
   },
 });

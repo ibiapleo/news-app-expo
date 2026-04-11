@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, FlatList, SafeAreaView, ActivityIndicator, Platform, StatusBar as RNStatusBar } from 'react-native';
+import { StyleSheet, Text, View, FlatList, SafeAreaView, ActivityIndicator, Platform, StatusBar as RNStatusBar, TextInput, Pressable } from 'react-native';
 import News from './src/components/News';
 
 import { fetchNewsService, NewsData } from './src/utils/handle-api';
@@ -10,6 +10,8 @@ export default function App() {
   const [newsList, setNewsList] = useState<NewsData[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
 
   useEffect(() => {
     fetchNews();
@@ -28,6 +30,25 @@ export default function App() {
   };
 
   const headerPaddingTop = Platform.OS === 'android' ? RNStatusBar.currentHeight ?? 0 : 0;
+
+  const filteredAndSortedNews = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+
+    const filtered = newsList.filter((item) =>
+      item.title.toLowerCase().includes(normalizedQuery)
+    );
+
+    return filtered.sort((a, b) => {
+      const firstDate = new Date(a.published).getTime();
+      const secondDate = new Date(b.published).getTime();
+
+      if (sortOrder === 'asc') {
+        return firstDate - secondDate;
+      }
+
+      return secondDate - firstDate;
+    });
+  }, [newsList, searchQuery, sortOrder]);
 
   const renderSeparator = () => <View style={styles.separator} />;
 
@@ -49,6 +70,21 @@ export default function App() {
       
       <View style={[styles.header, { paddingTop: headerPaddingTop + 16 }] }>
         <Text style={styles.headerTitle}>Últimas notícias</Text>
+        <TextInput
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder="Buscar notícias..."
+          placeholderTextColor="#8c8c8c"
+          style={styles.searchInput}
+        />
+        <Pressable
+          onPress={() => setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
+          style={styles.sortButton}
+        >
+          <Text style={styles.sortButtonText}>
+            {sortOrder === 'desc' ? '↓ Mais recentes' : '↑ Mais antigas'}
+          </Text>
+        </Pressable>
       </View>
 
       {!loading && !error ? (
@@ -66,7 +102,7 @@ export default function App() {
         </View>
       ) : (
         <FlatList
-          data={newsList}
+          data={filteredAndSortedNews}
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => (
             <News
@@ -96,12 +132,34 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderBottomWidth: 1,
     borderBottomColor: '#e0e0e0',
-    alignItems: 'center',
   },
   headerTitle: {
     fontSize: 22,
     fontWeight: 'bold',
     color: globalStyles.textColor,
+    marginBottom: globalStyles.spacingSm,
+    textAlign: 'center',
+  },
+  searchInput: {
+    borderWidth: 1,
+    borderColor: '#d4d4d4',
+    borderRadius: globalStyles.borderRadius,
+    backgroundColor: '#fff',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: globalStyles.bodyFontSize,
+    marginBottom: globalStyles.spacingSm,
+  },
+  sortButton: {
+    alignSelf: 'flex-start',
+    backgroundColor: globalStyles.primaryColor,
+    borderRadius: globalStyles.borderRadius,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  sortButtonText: {
+    color: '#fff',
+    fontWeight: '600',
   },
   newsCountText: {
     paddingHorizontal: globalStyles.spacingMd,

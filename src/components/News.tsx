@@ -1,37 +1,22 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, Image, TouchableOpacity, Linking } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
+import { NewsData } from '../utils/handle-api';
 
 interface NewsProps {
-  title: string;
-  summary?: string;
-  image?: string | null;
-  published: string;
-  link: string;
+  news: NewsData;
+  onPress: (news: NewsData) => void;
 }
 
-export default function News({ title, summary, image, published, link }: NewsProps) {
+export default function News({ news, onPress }: NewsProps) {
   const [imageError, setImageError] = useState<boolean>(false);
-  const shouldShowImage = !!image && !imageError;
-
-  const handlePress = async () => {
-    try {
-      const supported = await Linking.canOpenURL(link);
-      if (supported) {
-        await Linking.openURL(link);
-      } else {
-        console.warn(`Não foi possível abrir a URL: ${link}`);
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
+  const shouldShowImage = !!news.image && !imageError;
 
   return (
-    <TouchableOpacity style={styles.card} onPress={handlePress} activeOpacity={0.7}>
+    <TouchableOpacity style={styles.card} onPress={() => onPress(news)} activeOpacity={0.7}>
       {shouldShowImage ? (
         <Image
           style={styles.image}
-          source={{ uri: image as string }}
+          source={{ uri: news.image as string }}
           resizeMode="cover"
           onError={() => setImageError(true)}
         />
@@ -42,11 +27,11 @@ export default function News({ title, summary, image, published, link }: NewsPro
       )}
       
       <View style={styles.content}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.date}>{published}</Text>
-        {summary ? (
+        <Text style={styles.title}>{news.title}</Text>
+        <Text style={styles.date}>{news.published}</Text>
+        {news.summary ? (
           <Text style={styles.summary} numberOfLines={2}>
-            {summary}
+            {news.summary}
           </Text>
         ) : null}
       </View>

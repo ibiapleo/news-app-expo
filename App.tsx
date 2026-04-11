@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, FlatList, SafeAreaView, ActivityIndicator, Platform, StatusBar as RNStatusBar, TextInput, Pressable } from 'react-native';
+import { StyleSheet, Text, View, FlatList, SafeAreaView, ActivityIndicator, Platform, StatusBar as RNStatusBar, TextInput, Pressable, Modal } from 'react-native';
 import News from './src/components/News';
+import NewsDetail from './src/components/NewsDetail';
 
 import { fetchNewsService, NewsData } from './src/utils/handle-api';
 import { globalStyles } from './src/styles/global';
@@ -12,6 +13,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [selectedNews, setSelectedNews] = useState<NewsData | null>(null);
 
   useEffect(() => {
     fetchNews();
@@ -106,11 +108,8 @@ export default function App() {
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => (
             <News
-              title={item.title}
-              summary={item.summary}
-              image={item.image}
-              published={item.published}
-              link={item.link}
+              news={item}
+              onPress={setSelectedNews}
             />
           )}
           ItemSeparatorComponent={renderSeparator}
@@ -118,6 +117,14 @@ export default function App() {
           contentContainerStyle={styles.listContent}
         />
       )}
+
+      <Modal
+        animationType="slide"
+        visible={selectedNews !== null}
+        onRequestClose={() => setSelectedNews(null)}
+      >
+        <NewsDetail news={selectedNews} onClose={() => setSelectedNews(null)} />
+      </Modal>
     </SafeAreaView>
   );
 }

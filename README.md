@@ -52,3 +52,11 @@ Para rodar o projeto localmente, certifique-se de possuir:
 ---
 
 > Projeto desenvolvido visando a facilidade e aprendizado para desenvolvedores que estão iniciando os estudos com React Native e Expo.
+
+## Deploy com EAS
+
+O EAS (Expo Application Services) e a plataforma oficial da Expo para gerar builds em nuvem e simplificar o processo de entrega do aplicativo.
+No perfil `development`, o foco e criar uma build com development client para testes durante a fase de implementacao e depuracao.
+No perfil `preview`, a distribuicao interna permite compartilhar versoes de validacao com professores, colegas ou equipe antes da publicacao final.
+No perfil `production`, a build e preparada para release, com configuracao de incremento automatico de versao para facilitar novas entregas.
+Para executar um build de preview para Android, use o comando: `eas build --profile preview --platform android`.
